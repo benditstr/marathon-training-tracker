@@ -1,0 +1,25 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+model Run {
+  id              Int       @id @default(autoincrement())
+  date            String
+  distanceKm      Float
+  durationMin     Float
+  avgPaceMinPerKm Float
+  category        String
+  createdAt       DateTime  @default(now())
+  comments        Comment[]
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  runId     Int
+}
