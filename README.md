@@ -1,76 +1,88 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/Runtime-Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Framework-Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white"/>
   <img src="https://img.shields.io/badge/Language-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Framework-Express-000000?style=for-the-badge&logo=express&logoColor=white"/>
-  <img src="https://img.shields.io/badge/API-Strava-FC4C02?style=for-the-badge&logo=strava&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Auth-OAuth%202.0-4285F4?style=for-the-badge&logo=auth0&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white"/>
+  <img src="https://img.shields.io/badge/ORM-Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Styles-TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white"/>
 </p>
 
-<h1 align="center">Marathon Training Tracker</h1>
-<p align="center">A full-stack training dashboard that connects to Strava via OAuth 2.0 to visualize real running data — built for a Multimedia Applications course project.</p>
+<h1 align="center">GymLog — Lauf-Tracker</h1>
+<p align="center">Eine Next.js App Router Anwendung zum Tracken von Läufen mit persistenter SQLite-Datenbank via Prisma.</p>
 
 ---
 
-## Overview
+## Überblick
 
-Marathon Training Tracker is a web application that authenticates with Strava and pulls a user's actual training activities to display a structured training dashboard. Built with a Node.js/Express backend and a TypeScript-typed frontend, it demonstrates a complete OAuth 2.0 integration flow, REST API consumption, and data visualization in the browser.
-
-The project uses real Garmin watch data synchronized to Strava, making it a genuine training companion rather than a demo with mock data.
+GymLog ist ein Lauf-Tracker der im Rahmen eines Uni-Praktikums entwickelt wurde. Das Projekt migriert einen bestehenden React+Vite Client-Side-Renderer zu einem **Next.js App Router** mit Server Components und ersetzt das Express-Backend durch direkte Datenbankanbindung via **Prisma + SQLite**.
 
 ---
 
 ## Features
 
-- **Strava OAuth 2.0** — Full authorization flow with token exchange and refresh
-- **Live Activity Feed** — Fetches real runs from the authenticated Strava account
-- **Training Dashboard** — Weekly mileage, pace trends, and session breakdown
-- **TypeScript Throughout** — Typed models for Strava API responses and domain entities
-- **REST API Backend** — Express server with clean route/controller separation
+- **Läufe verwalten** — Erstellen, anzeigen und löschen von Trainingseinheiten
+- **Kategorien & Filter** — Kurzlauf, Mittellauf, Langlauf, Intervall, Sonstiges
+- **Detailansicht** — Distanz, Dauer, Pace und Kommentare pro Lauf
+- **Persistente Datenbank** — SQLite via Prisma, Daten überleben Server-Neustarts
+- **Server Components** — Daten werden serverseitig geladen, kein Client-State nötig
+- **Server Actions** — CRUD-Operationen direkt aus dem Frontend, ohne REST API
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
+| Layer | Technologie |
 |---|---|
-| Runtime | Node.js |
-| Language | TypeScript |
-| Backend Framework | Express.js |
-| Authentication | OAuth 2.0 (Strava) |
-| External API | Strava API v3 |
-| Frontend | HTML / CSS / Vanilla TS |
-| Build Tool | ts-node / tsc |
-| Data Source | Real Garmin GPS watch via Strava sync |
+| Framework | Next.js 16 (App Router) |
+| Sprache | TypeScript |
+| Styling | TailwindCSS |
+| Datenbank | SQLite |
+| ORM | Prisma 7 + libSQL Adapter |
+| Rendering | Server Components + Client Components |
 
 ---
 
-## Architecture
+## Datenbankmodell
 
 ```
-Client (Browser)
-      │  HTTP
-      ▼
-Express Server (Node.js / TypeScript)
-      ├── /auth/strava       → OAuth initiation
-      ├── /auth/callback     → Token exchange
-      └── /api/activities    → Fetch & transform Strava data
-              │
-              ▼
-        Strava API v3
-        (access_token, activity streams)
+Run (1) ──── (n) Comment
 ```
 
-The server acts as a secure middleware — the Strava access token is never exposed to the client. All API calls are proxied through the backend.
+- **Run** — Trainingslauf mit Datum, Distanz, Dauer, Pace und Kategorie
+- **Comment** — Notizen zu einem Lauf (Relation: ein Lauf hat viele Kommentare)
 
 ---
 
-## Getting Started
+## Projektstruktur
 
-### Prerequisites
-- Node.js 18+
-- A Strava account + registered API application at [strava.com/settings/api](https://www.strava.com/settings/api)
+```
+app/
+├── layout.tsx          Root Layout mit Navigation
+├── page.tsx            Startseite
+├── action.ts           Server Actions (CRUD via Prisma)
+├── about/
+│   └── page.tsx        Über-Seite
+├── items/
+│   ├── page.tsx        Lauf-Übersicht (Server Component)
+│   ├── new/
+│   │   └── page.tsx    Neuer Lauf
+│   └── [id]/
+│       └── page.tsx    Lauf-Detailseite
+├── components/
+│   ├── FilterBar.tsx   Kategorie-Filter (Client Component)
+│   ├── AddRunForm.tsx  Formular (Client Component)
+│   ├── ItemCard.tsx    Lauf-Karte
+│   └── DeleteButton.tsx Löschen (Client Component)
+└── lib/
+    ├── types.ts        TypeScript-Typen
+    └── prisma.ts       Prisma Client Instanz
+prisma/
+├── schema.prisma       Datenbankschema
+└── seed.ts             Testdaten
+```
 
-### Setup
+---
+
+## Setup
 
 ```bash
 git clone https://github.com/benditstr/marathon-training-tracker.git
@@ -78,53 +90,33 @@ cd marathon-training-tracker
 npm install
 ```
 
-Create a `.env` file:
-
-```env
-STRAVA_CLIENT_ID=your_client_id
-STRAVA_CLIENT_SECRET=your_client_secret
-STRAVA_REDIRECT_URI=http://localhost:3000/auth/callback
-SESSION_SECRET=your_session_secret
-PORT=3000
-```
+Datenbank einrichten:
 
 ```bash
-npm run dev
+npx prisma migrate dev --name init
+npx prisma db seed
 ```
 
-Visit `http://localhost:3000` → click **Connect with Strava** → authorize → view your dashboard.
+App starten:
 
----
-
-## OAuth Flow
-
-```
-1. User clicks "Connect with Strava"
-2. Redirect to Strava authorization endpoint
-3. User grants permission
-4. Strava redirects back with ?code=...
-5. Server exchanges code for access_token + refresh_token
-6. Tokens stored in session
-7. Subsequent API calls use access_token
-8. Automatic token refresh on expiry
+```bash
+npm run dev -- -p 3001
 ```
 
----
-
-## What I Learned
-
-- Implementing a complete OAuth 2.0 flow from scratch without a library
-- Structuring a TypeScript Node.js project with proper type definitions for external APIs
-- Handling token lifecycle (expiry, refresh) server-side securely
-- Working with real GPS activity data and transforming it for visualization
-- Full-stack project architecture across a 4-practical course roadmap
+Öffne `http://localhost:3001`
 
 ---
 
-## Status
+## Nützliche Befehle
 
-Developed across a structured 4-practical roadmap for a Multimedia Applications university course. Core OAuth integration and dashboard are complete.
+| Befehl | Beschreibung |
+|--------|-------------|
+| `npm run dev -- -p 3001` | Dev-Server starten |
+| `npx prisma migrate dev` | Migration ausführen |
+| `npx prisma db seed` | Testdaten einfügen |
+| `npx prisma studio` | Datenbank im Browser ansehen |
+| `npm run lint` | Linting |
 
 ---
 
-<p align="center">Made with 🏃 during Media Engineering studies · Nuremberg, Germany</p>
+<p align="center">Entwickelt im Rahmen des Media Engineering Studiums · Nürnberg</p>
